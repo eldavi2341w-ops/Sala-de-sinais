@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Sala de Sinais</title>
+<style>
+html, body{
+height:100%;
+width:100%;
+margin:0;
+padding:0;
+background:#0b0b0b;
+color:white;
+font-family:Arial, sans-serif;
+overflow-x:hidden;
+}
+.header{
+text-align:center;
+padding:25px;
+background:#000;
+}
+.tabs{
+display:flex;
+background:#111;
+}
+.tab{
+flex:1;
+text-align:center;
+padding:15px;
+color:#aaa;
+cursor:pointer;
+}
+.tab.active{
+color:#ffcc00;
+border-bottom:3px solid #ffcc00;
+}
+.container{
+padding:20px;
+}
+table{
+width:100%;
+border-collapse:collapse;
+}
+th, td{
+padding:15px;
+border-bottom:1px solid #333;
+text-align:center;
+}
+th{
+color:#ffcc00;
+}
+.green{
+color:#00ff88;
+font-weight:bold;
+}
+.red{
+color:#ff4d4d;
+font-weight:bold;
+}
+button{
+background:#ffcc00;
+border:none;
+padding:12px;
+width:100%;
+border-radius:6px;
+font-weight:bold;
+margin-top:15px;
+}
+.online{
+color:#00ffaa;
+}
+</style>
+</head>
+<body>
+<div class="header">
+<h2>SALA DE SINAIS</h2>
+<div id="clock"></div>
+<div class="online"><span id="online"></span> online</div>
+</div>
+<div class="tabs">
+<div class="tab active" onclick="mostrar('crash')">CRASH</div>
+<div class="tab" onclick="mostrar('double')">DOUBLE</div>
+</div>
+<div class="container">
+<div id="crash">
+<h3>Sinais Crash</h3>
+<table>
+<thead><tr><th>Horário</th><th>Entrada</th><th>Retirada</th><th>Chance</th></tr></thead>
+<tbody id="tabelaCrash"></tbody>
+</table>
+<p id="mediaCrash"></p>
+<button id="btnCrash" onclick="atualizarCrash()">Atualizar sinais</button>
+</div>
+<div id="double" style="display:none">
+<h3>Sinais Double</h3>
+<table>
+<thead><tr><th>Horário</th><th>Entrada</th><th>Chance</th></tr></thead>
+<tbody id="tabelaDouble"></tbody>
+</table>
+<p id="mediaDouble"></p>
+<button id="btnDouble" onclick="atualizarDouble()">Atualizar sinais</button>
+</div>
+</div>
+<script>
+function mostrar(tipo){
+document.getElementById("crash").style.display=tipo=="crash"?"block":"none";
+document.getElementById("double").style.display=tipo=="double"?"block":"none";
+let tabs=document.querySelectorAll(".tab");
+tabs[0].classList.toggle("active",tipo=="crash");
+tabs[1].classList.toggle("active",tipo=="double");
+}
+function atualizarRelogio(){
+let agora=new Date();
+document.getElementById("clock").innerText=agora.toLocaleTimeString();
+}
+setInterval(atualizarRelogio,1000);
+let online=Math.floor(Math.random()*50)+140;
+function atualizarOnline(){
+let variacao=Math.floor(Math.random()*6)-3;
+online+=variacao;
+if(online<120) online=130;
+if(online>220) online=200;
+document.getElementById("online").innerText=online;
+}
+atualizarOnline();
+setInterval(atualizarOnline,180000);
+function gerarHorario(min){let d=new Date();d.setMinutes(d.getMinutes()+min);return d.toTimeString().substring(0,5);}
+function atualizarCrash(){
+let tabela="";let soma=0;
+for(let i=1;i<=5;i++){
+let chance=Math.floor(Math.random()*25)+65;
+let retirada=(Math.random()*1.5+1.3).toFixed(1)+"x";
+soma+=chance;
+let status = chance>=80? "<span class='green'>Certa</span>":"<span class='red'>Incerto</span>";
+tabela+=`<tr><td>${gerarHorario(i*3)}</td><td>${status}</td><td class="green">${retirada}</td><td>${chance}%</td></tr>`;
+}
+document.getElementById("tabelaCrash").innerHTML=tabela;
+document.getElementById("mediaCrash").innerText="Chance média simulada: "+Math.round(soma/5)+"%";
+cooldownCrash();
+}
+function atualizarDouble(){
+let tabela="";let soma=0;
+for(let i=1;i<=5;i++){
+let chance=Math.floor(Math.random()*25)+65;
+let cor=["Vermelho","Preto","Branco"][Math.floor(Math.random()*3)];
+soma+=chance;
+let status = chance>=80? "<span class='green'>Certa</span>":"<span class='red'>Incerto</span>";
+tabela+=`<tr><td>${gerarHorario(i*2)}</td><td>${cor} ${status}</td><td>${chance}%</td></tr>`;
+}
+document.getElementById("tabelaDouble").innerHTML=tabela;
+document.getElementById("mediaDouble").innerText="Chance média simulada: "+Math.round(soma/5)+"%";
+cooldownDouble();
+}
+function cooldownCrash(){let btn=document.getElementById("btnCrash");let tempo=15;btn.disabled=true;let timer=setInterval(()=>{btn.innerText="Atualizar sinais ("+tempo+"s)";tempo--;if(tempo<0){clearInterval(timer);btn.disabled=false;btn.innerText="Atualizar sinais";}},1000);}
+function cooldownDouble(){let btn=document.getElementById("btnDouble");let tempo=15;btn.disabled=true;let timer=setInterval(()=>{btn.innerText="Atualizar sinais ("+tempo+"s)";tempo--;if(tempo<0){clearInterval(timer);btn.disabled=false;btn.innerText="Atualizar sinais";}},1000);}
+atualizarCrash();atualizarDouble();
+</script>
+</body>
+</html>
